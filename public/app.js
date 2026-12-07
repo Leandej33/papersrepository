@@ -187,10 +187,10 @@ async function vBitacora() {
 
 function aplicarIdioma() {
   document.documentElement.lang = LANG;
-  document.title = LANG === 'en' ? 'SciLink · Open paper repository' : 'Atlas Abierto · Repositorio de papers';
+  document.title = LANG === 'en' ? 'SciLink · Open paper repository' : 'SciLink · Repositorio de papers';
   $('#lang').textContent = LANG === 'es' ? 'EN' : 'ES';
   $('#lang').setAttribute('aria-label', LANG === 'es' ? 'Change language to English' : 'Cambiar idioma a español');
-  $('#pie').textContent = `© 2026 Atlas Abierto · ${LANG === 'es' ? 'Desarrollado por' : 'Developed by'} Bruno Barrón`;
+  $('#pie').textContent = `© 2026 SciLink · ${LANG === 'es' ? 'Desarrollado por' : 'Developed by'} Bruno Barrón`;
 }
 $('#lang').addEventListener('click', () => {
   LANG = LANG === 'es' ? 'en' : 'es';
