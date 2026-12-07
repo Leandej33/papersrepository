@@ -4,14 +4,14 @@ const el = (t, p = {}, ...c) => {
   for (const [k, v] of Object.entries(p)) {
     if (k === 'class') e.className = v;
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? '' : v);
+    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? '' : (k === 'placeholder' || k === 'aria-label' ? tr(v) : v));
   }
-  e.append(...c.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  e.append(...c.flat().filter((x) => x !== null && x !== undefined && x !== false).map((x) => (typeof x === 'string' ? tr(x) : x)));
   return e;
 };
 const campo = (l, i) => el('label', { class: 'c' }, l, i);
 const mount = (...n) => $('#app').replaceChildren(...n);
-const msg = (t, ok) => { $('#msg').textContent = t || ''; $('#msg').className = ok ? 'ok' : 'err'; };
+const msg = (t, ok) => { $('#msg').textContent = tr(t || ''); $('#msg').className = ok ? 'ok' : 'err'; };
 
 let S = { token: sessionStorage.getItem('t'), rol: sessionStorage.getItem('r'), nombre: sessionStorage.getItem('n'), com: [], f: { q: '', comunidad: '', anio: '', orden: 'top' } };
 
@@ -29,7 +29,7 @@ const intenta = (f) => async (...a) => { try { await f(...a); } catch (e) { msg(
 
 function salir() { S.token = null; sessionStorage.clear(); $('#nav').replaceChildren(); $('#quien').textContent = ''; vistaAuth(); }
 function sesion(d) {
-  S.token = d.token; S.rol = d.rol; S.nombre = d.nombre;
+  S.vista = 'explorar'; S.token = d.token; S.rol = d.rol; S.nombre = d.nombre;
   sessionStorage.setItem('t', d.token); sessionStorage.setItem('r', d.rol); sessionStorage.setItem('n', d.nombre);
   msg(''); arrancar();
 }
@@ -66,17 +66,17 @@ function vista2fa(temp) {
 // ---------- Estructura ----------
 async function arrancar() {
   S.com = await api('/comunidades').catch(() => []);
-  $('#quien').textContent = `${S.nombre} (${S.rol})`;
+  $('#quien').textContent = `${S.nombre} (${tr(S.rol)})`;
   const items = S.rol === 'admin'
     ? [['Explorar', 'explorar'], ['Moderación', 'moderacion'], ['Usuarios', 'usuarios'], ['Comunidades', 'comunidades'], ['Bitácora', 'bitacora']]
     : [['Explorar', 'explorar'], ['Publicar', 'publicar'], ['Favoritos', 'favoritos']];
   $('#nav').replaceChildren(...items.map(([t, v]) => el('button', { class: 'sec', 'data-v': v, onclick: () => ir(v) }, t)),
     el('button', { class: 'sec', onclick: salir }, 'Salir'));
-  ir('explorar');
+  ir(VISTAS[S.vista] ? S.vista : 'explorar');
 }
 const VISTAS = { explorar: vExplorar, publicar: (id) => vForm(id), favoritos: vFavoritos, moderacion: vModeracion, usuarios: vUsuarios, comunidades: vComunidades, bitacora: vBitacora };
 function ir(v, arg) {
-  msg('');
+  S.vista = v; msg('');
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   intenta(() => VISTAS[v](arg))();
 }
@@ -110,17 +110,17 @@ function tarjeta(p, recargar) {
     el('div', { class: 'votos' }, el('button', { class: p.mi_voto === 1 ? 'on' : '', 'aria-label': 'Voto positivo', onclick: votar(1) }, '▲'), String(p.puntos),
       el('button', { class: p.mi_voto === -1 ? 'on' : '', 'aria-label': 'Voto negativo', onclick: votar(-1) }, '▼')),
     el('div', {}, el('h3', {}, el('a', { href: p.url_fuente, target: '_blank', rel: 'noopener noreferrer' }, p.titulo)),
-      el('div', { class: 'meta' }, `${p.comunidad} · ${p.autores} · ${p.anio} · ${p.fuente}${p.autor_usuario ? ' · por ' + p.autor_usuario : ''}`),
+      el('div', { class: 'meta' }, `${p.comunidad} · ${p.autores} · ${p.anio} · ${p.fuente}${p.autor_usuario ? ' · ' + tr('por') + ' ' + p.autor_usuario : ''}`),
       el('div', { class: 'acc' },
-        el('button', { class: 'sec', onclick: intenta(() => detalle(p.id)) }, `Resumen y comentarios (${p.n_comentarios})`),
+        el('button', { class: 'sec', onclick: intenta(() => detalle(p.id)) }, `${tr('Resumen y comentarios')} (${p.n_comentarios})`),
         el('button', { class: 'sec', onclick: intenta(async () => { await api('/favoritos/' + p.id, p.favorito ? 'DELETE' : 'POST'); msg(p.favorito ? 'Quitado de favoritos' : 'Guardado en favoritos', 1); p.favorito = !p.favorito; recargar(); }) }, p.favorito ? '★ Guardado' : '☆ Guardar'),
         gestiona && el('button', { class: 'sec', onclick: () => ir('publicar', p.id) }, 'Editar'),
-        gestiona && el('button', { class: 'pel', onclick: intenta(async () => { if (confirm('¿Eliminar este paper?')) { await api('/papers/' + p.id, 'DELETE'); msg('Paper eliminado', 1); recargar(); } }) }, 'Eliminar'))));
+        gestiona && el('button', { class: 'pel', onclick: intenta(async () => { if (confirm(tr('¿Eliminar este paper?'))) { await api('/papers/' + p.id, 'DELETE'); msg('Paper eliminado', 1); recargar(); } }) }, 'Eliminar'))));
 }
 async function detalle(id) {
   const p = await api('/papers/' + id), box = el('div');
   const pinta = (cs) => box.replaceChildren(...cs.map((k) => el('div', { class: 'com' },
-    el('div', { class: 'meta' }, `${k.username || 'usuario eliminado'} · ${fecha(k.creado)}`), el('div', {}, k.texto),
+    el('div', { class: 'meta' }, `${k.username || tr('usuario eliminado')} · ${fecha(k.creado)}`), el('div', {}, k.texto),
     (k.username === S.nombre || S.rol === 'admin') && el('button', { class: 'sec', onclick: intenta(async () => { await api('/comentarios/' + k.id, 'DELETE'); detalle(id); }) }, 'Borrar'))));
   const t = el('textarea', { maxlength: '2000' });
   mount(el('button', { class: 'sec', onclick: () => ir('explorar') }, '← Volver'),
@@ -167,7 +167,7 @@ async function vModeracion() {
   const ps = await api('/admin/papers');
   mount(el('h2', {}, 'Moderación de papers'), tabla(['ID', 'Título', 'Estado', 'Puntos', 'Acciones'], ps.map((p) => [String(p.id), p.titulo.slice(0, 60), p.estado, String(p.puntos),
     el('span', { class: 'acc' }, el('button', { class: 'sec', onclick: intenta(async () => { await api(`/admin/papers/${p.id}/estado`, 'PUT', { estado: p.estado === 'visible' ? 'oculto' : 'visible' }); ir('moderacion'); }) }, p.estado === 'visible' ? 'Ocultar' : 'Mostrar'),
-      el('button', { class: 'pel', onclick: intenta(async () => { if (confirm('¿Eliminar definitivamente?')) { await api('/papers/' + p.id, 'DELETE'); ir('moderacion'); } }) }, 'Eliminar'))])));
+      el('button', { class: 'pel', onclick: intenta(async () => { if (confirm(tr('¿Eliminar definitivamente?'))) { await api('/papers/' + p.id, 'DELETE'); ir('moderacion'); } }) }, 'Eliminar'))])));
 }
 async function vUsuarios() {
   const us = await api('/admin/usuarios');
@@ -178,11 +178,25 @@ async function vComunidades() {
   const cs = await api('/comunidades'), slug = el('input', { placeholder: 'ej. quimica' }), nom = el('input'), des = el('input');
   mount(el('h2', {}, 'Comunidades'), el('div', { class: 'card' }, el('div', { class: 'grid' }, campo('Identificador (minúsculas)', slug), campo('Nombre', nom), campo('Descripción', des)),
     el('button', { onclick: intenta(async () => { await api('/admin/comunidades', 'POST', { slug: slug.value, nombre: nom.value, descripcion: des.value }); S.com = await api('/comunidades'); msg('Comunidad creada', 1); ir('comunidades'); }) }, 'Crear')),
-    tabla(['Nombre', 'Identificador', ''], cs.map((c) => [c.nombre, c.slug, el('button', { class: 'pel', onclick: intenta(async () => { if (confirm('¿Eliminar comunidad?')) { await api('/admin/comunidades/' + c.id, 'DELETE'); S.com = await api('/comunidades'); ir('comunidades'); } }) }, 'Eliminar')])));
+    tabla(['Nombre', 'Identificador', ''], cs.map((c) => [c.nombre, c.slug, el('button', { class: 'pel', onclick: intenta(async () => { if (confirm(tr('¿Eliminar comunidad?'))) { await api('/admin/comunidades/' + c.id, 'DELETE'); S.com = await api('/comunidades'); ir('comunidades'); } }) }, 'Eliminar')])));
 }
 async function vBitacora() {
   const b = await api('/admin/bitacora');
   mount(el('h2', {}, 'Bitácora (últimos 100 eventos)'), tabla(['Fecha', 'Usuario', 'Acción', 'Detalle', 'IP'], b.map((r) => [fecha(r.fecha), String(r.usuario_id ?? '—'), r.accion, r.detalle || '', r.ip || ''])));
 }
 
+function aplicarIdioma() {
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'en' ? 'SciLink · Open paper repository' : 'Atlas Abierto · Repositorio de papers';
+  $('#lang').textContent = LANG === 'es' ? 'EN' : 'ES';
+  $('#lang').setAttribute('aria-label', LANG === 'es' ? 'Change language to English' : 'Cambiar idioma a español');
+  $('#pie').textContent = `© 2026 Atlas Abierto · ${LANG === 'es' ? 'Desarrollado por' : 'Developed by'} Bruno Barrón`;
+}
+$('#lang').addEventListener('click', () => {
+  LANG = LANG === 'es' ? 'en' : 'es';
+  try { localStorage.setItem('lang', LANG); } catch { /* sin almacenamiento */ }
+  aplicarIdioma(); msg('');
+  S.token ? arrancar() : vistaAuth();
+});
+aplicarIdioma();
 S.token ? arrancar() : vistaAuth();
