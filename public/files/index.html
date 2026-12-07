@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Abierto · Repositorio de papers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14202e;--mut:#5b6b7b;--line:#d5dde4;--acc:#0f766e;--up:#e4572e;--err:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1620;--card:#16222f;--ink:#e8eef3;--mut:#9aabba;--line:#2a3a4a;--acc:#3cc2b3;--up:#ff8a5c;--err:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:#102a43;color:#f0f4f8;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;margin:0}
+h1{font-size:1.5rem}h2{font-size:1.35rem;margin-bottom:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+main{max-width:920px;margin:20px auto;padding:0 16px}
+button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:6px;background:var(--acc);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){button{color:#08201d}}
+button.sec{background:transparent;color:inherit;border:1px solid currentColor}
+button.pel{background:var(--err);color:#fff}
+header button.sec{color:#f0f4f8}header button.on{background:#f0f4f8;color:#102a43}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:var(--card);color:var(--ink)}
+textarea{min-height:110px}
+label.c{display:block;font-size:.85rem;font-weight:500;color:var(--mut)}label.c>*{margin-top:4px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.paper{display:flex;gap:14px}.votos{display:flex;flex-direction:column;align-items:center;min-width:38px;font-weight:600}
+.votos button{background:none;color:var(--mut);padding:0 6px;font-size:1.1rem}.votos button.on{color:var(--up)}
+.meta{color:var(--mut);font-size:.85rem}.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.paper h3 a{color:var(--ink)}
+#msg{min-height:1.4em;font-weight:500;margin-bottom:8px}.err{color:var(--err)}.ok{color:var(--acc)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.com{border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.auth{max-width:380px;margin:40px auto}.auth label{margin-bottom:10px}
+</style>
+</head>
+<body>
+<header><h1>Atlas Abierto</h1><nav id="nav"></nav><span id="quien" class="meta" style="color:#bcccdc"></span></header>
+<main><p id="msg" role="status"></p><div id="app"></div></main>
+<script src="app.js"></script>
+</body>
+</html>
